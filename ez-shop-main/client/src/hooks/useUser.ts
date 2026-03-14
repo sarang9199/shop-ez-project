@@ -1,0 +1,111 @@
+import { useNavigate } from "react-router";
+
+import { useMutation } from "@tanstack/react-query";
+
+import { toast } from "sonner";
+
+import type { TLogin, TSignup, TUser } from "@/types/user";
+
+import {
+  forgotPassword,
+  postLogin,
+  postSignup,
+  resetPassword,
+  updateProfile,
+} from "@/api/user";
+
+import useAuthStore from "@/store/userStore";
+
+export const useSignup = () => {
+  const { setUser } = useAuthStore();
+  const navigate = useNavigate();
+  return useMutation({
+    mutationFn: (formData: TSignup) => postSignup(formData),
+    onSuccess: (res) => {
+      toast.success("User created successfully");
+      setUser({
+        name: res.data.name,
+        email: res.data.email,
+        token: res.data.token,
+      });
+      navigate("/");
+    },
+    onError: (error: any) => {
+      toast.error(
+        error.response.data.message || "An error occurred while creating user."
+      );
+    },
+  });
+};
+
+export const useLogin = () => {
+  const { setUser } = useAuthStore();
+  const navigate = useNavigate();
+  return useMutation({
+    mutationFn: (formData: TLogin) => postLogin(formData),
+    onSuccess: (res) => {
+      toast.success("User logged successfully");
+      setUser({
+        name: res.data.name,
+        email: res.data.email,
+        token: res.data.token,
+      });
+      navigate("/");
+    },
+    onError: (error: any) => {
+      toast.error(
+        error.response.data.message || "An error occurred while creating user."
+      );
+    },
+  });
+};
+
+export const useForgotPassword = () => {
+  return useMutation({
+    mutationFn: (email: string) => forgotPassword(email),
+    onSuccess: () => {
+      toast.success("Password reset link has been sent your email");
+    },
+    onError: (error: any) => {
+      toast.error(
+        error.response.data.message || "An error occurred while creating user."
+      );
+    },
+  });
+};
+
+export const useResetPassword = () => {
+  return useMutation({
+    mutationFn: ({ token, password }: { token: string; password: string }) =>
+      resetPassword(token, password),
+    onSuccess: () => {
+      toast.success("Password reset link has been sent your email");
+    },
+    onError: (error: any) => {
+      toast.error(
+        error.response.data.message || "An error occurred while creating user."
+      );
+    },
+  });
+};
+
+export const useUpdateProfile = () => {
+  const { setUser } = useAuthStore();
+  return useMutation({
+    mutationFn: (formData: Partial<TUser>) => updateProfile(formData),
+    onSuccess: (res) => {
+      toast.success("User profile updated successfully");
+      setUser({
+        name: res.data.name,
+        email: res.data.email,
+        token: res.data.token,
+      });
+    },
+    onError: (error: any) => {
+      toast.error(
+        error.response.data.message ||
+          "An error occurred while updating profile."
+      );
+    },
+  });
+};
